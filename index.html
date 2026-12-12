@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For my Honey 💗</title>
+<meta name="claude:search" content="A pink scratch-to-reveal love letter with floating hearts. Scratch the card with a finger or mouse to uncover the message.">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg1:#ffe3ee;--bg2:#ffb8d2;--card:#fff8fb;--ink:#5c1a36;--accent:#d6246e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg1:#3a0d22;--bg2:#6b1a40;--card:#4a142e;--ink:#ffe3ee;--accent:#ff8fbd}}
+:root[data-theme="dark"]{color-scheme:dark;--bg1:#3a0d22;--bg2:#6b1a40;--card:#4a142e;--ink:#ffe3ee;--accent:#ff8fbd}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--bg1),var(--bg2));font-family:Nunito,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:16px 14px;overflow:hidden;-webkit-user-select:none;user-select:none}
+h1{font-family:Pacifico,cursive;font-weight:400;color:var(--accent);font-size:2rem;margin:0 0 6px;text-align:center}
+p.hint{margin:0 0 12px;text-align:center}
+.card{position:relative;z-index:1;width:100%;max-width:440px;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 14px 36px #a3185255}
+.msg{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px;font-size:1rem;line-height:1.65;white-space:pre-line}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .8s}
+button{position:relative;z-index:1;margin-top:12px;flex-shrink:0;border:0;border-radius:99px;padding:12px 24px;background:var(--accent);color:var(--card);font:700 1rem Nunito,sans-serif;cursor:pointer}
+.heart{position:fixed;bottom:-40px;pointer-events:none;animation:up linear infinite}
+@keyframes up{to{transform:translateY(-115vh) rotate(30deg)}}
+@media(prefers-reduced-motion:reduce){.heart{display:none}}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="msg">Happy 13th monthsary, Honeyyyy! ❤️
+
+One year and one month with you, and I honestly couldn't be any happier to have you by my side. I'm so thankful for everything we've shared and for all the memories we've made together. From our random motorcycle rides, going anywhere whenever we feel like it, exploring places, enjoying the little adventures, and even those unplanned trips that turn into some of my favorite memories. I love how even the simplest moments become special when I'm with you. talking about random things, laughing, enjoying each other's company, or simply being together. Those little moments might seem ordinary to others, but to me, they're the kind of moments that become core memories I'll always treasure. Thank you for being my happiness, my adventure buddy, and my favorite person to spend time with. I hope we never get tired of making memories together, whether it's rides, a simple date, or just spending a quiet day with each other. I love you so much, Honeyyyy! Happy 13th monthsary, my love! Here's to more months, years, adventures, and beautiful memories together. Always remember that I'll keep choosing you.</div>
+<canvas id="c" aria-label="Scratch layer"></canvas>
+</div>
+<button id="b">Reveal all</button>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),b=document.getElementById('b');
+let down=false,last=null,done=false,w=0;
+function paint(){
+  if(done||c.offsetWidth===w)return;
+  w=c.offsetWidth;c.width=w;c.height=c.offsetHeight;
+  const g=x.createLinearGradient(0,0,c.width,c.height);
+  g.addColorStop(0,'#ff8fbd');g.addColorStop(.5,'#ffc2da');g.addColorStop(1,'#e8488a');
+  x.globalCompositeOperation='source-over';x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+  x.fillStyle='#fff';x.textAlign='center';x.font='700 22px Nunito,sans-serif';
+  x.textBaseline='middle';x.fillText('💗 Scratch to reveal 💗',c.width/2,c.height/2);
+}
+function reveal(){done=true;c.style.opacity=0;c.style.pointerEvents='none';b.hidden=true}
+function scratch(e){
+  if(!down)return;
+  const r=c.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];
+  x.globalCompositeOperation='destination-out';x.lineWidth=56;x.lineCap='round';
+  x.beginPath();x.moveTo(...(last||p));x.lineTo(p[0]+.1,p[1]);x.stroke();last=p;
+}
+c.onpointerdown=e=>{down=true;last=null;c.setPointerCapture(e.pointerId);scratch(e)};
+c.onpointermove=scratch;
+c.onpointerup=c.onpointercancel=()=>{
+  down=false;
+  const d=x.getImageData(0,0,c.width,c.height).data;let clear=0,n=0;
+  for(let i=3;i<d.length;i+=64){n++;if(!d[i])clear++}
+  if(clear/n>.55)reveal();
+};
+b.onclick=reveal;
+addEventListener('resize',paint);addEventListener('load',paint);paint();
+for(let i=0;i<18;i++){
+  const h=document.createElement('span');h.className='heart';h.textContent=['💗','💖','🩷','❤️'][i%4];
+  h.style.cssText=`left:${Math.random()*95}%;font-size:${14+Math.random()*22}px;animation-duration:${7+Math.random()*8}s;animation-delay:-${Math.random()*12}s`;
+  document.body.appendChild(h);
+}
+</script>
+</body>
+</html>
